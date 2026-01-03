@@ -1,0 +1,11 @@
+//.gitignore
+
+/node_modules
+
+.env
+
+.vscode
+.DS_Store
+.idea
+7woWGr68YTWZ8py7
+mongodb+srv://Kost1v:7woWGr68YTWZ8py7@cluster0.u5l4x.mongodb.net/?appName=Cluster0
