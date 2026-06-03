@@ -1,37 +1,45 @@
-import { CarsCollection } from "../db/models/cars.js";
+import { CarsCollection } from '../db/models/cars.js';
 
-export const getAll = async () => {
-  const cars = await CarsCollection.find();
-  return cars;
+export const getAll = async (query = {}) => {
+  const { brand, rentalPrice, minMileage, maxMileage } = query;
+
+  const filter = {};
+
+  // Фільтрація за брендом (лише якщо бренд передано і він не пустий)
+  if (brand && brand.trim() !== '') {
+    filter.brand = brand;
+  }
+
+  // Фільтрація за ціною
+  if (rentalPrice && rentalPrice.trim() !== '') {
+    filter.rentalPrice = rentalPrice;
+  }
+
+  // Фільтрація за пробігом (строго перевіряємо, щоб це були реальні числа, а не NaN чи пусті рядки)
+  const minNum = parseInt(minMileage);
+  const maxNum = parseInt(maxMileage);
+
+  if (!isNaN(minNum) || !isNaN(maxNum)) {
+    filter.mileage = {};
+    if (!isNaN(minNum)) filter.mileage.$gte = minNum;
+    if (!isNaN(maxNum)) filter.mileage.$lte = maxNum;
+  }
+
+  // Робимо лог у консоль бекенду, щоб побачити який саме фільтр сформувався
+  console.log(' СФОРМОВАНИЙ ФІЛЬТР ДЛЯ MONGODB:', filter);
+
+  // Отримуємо автомобілі з бази
+  const cars = await CarsCollection.find(filter);
+
+  return {
+    cars,
+    page: 1,
+    totalPages: 1,
+    totalCars: cars.length,
+  };
 };
 
 export const getById = async (carId) => {
-  const car = await CarsCollection.findById(carId);
+  const car = await CarsCollection.findOne({ id: String(carId) });
   return car;
 };
-
-// let nextId = 3;
-
-// export const getAll = () => cars;
-
-// export const getById = (id) => cars.find((c) => c.id === id);
-
-// export const create = (data) => {
-//   const newCar = { id: nextId++, ...(data || {}) };
-//   cars.push(newCar);
-//   return newCar;
-// };
-
-// export const update = (id, data) => {
-//   const idx = cars.findIndex((c) => c.id === id);
-//   if (idx === -1) return null;
-//   cars[idx] = { ...cars[idx], ...(data || {}) };
-//   return cars[idx];
-// };
-
-// export const remove = (id) => {
-//   const idx = cars.findIndex((c) => c.id === id);
-//   if (idx === -1) return false;
-//   cars.splice(idx, 1);
-//   return true;
-// };

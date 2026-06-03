@@ -1,11 +1,9 @@
 // src/db/models/cars.js
-
 import { model, Schema } from 'mongoose';
 
 const carsSchema = new Schema(
   {
-    // Оскільки в твоєму JSON вже є власне ID (UUID), ми зберігаємо його як рядок.
-    // MongoDB все одно створить свій внутрішній _id.
+    // Зберігаємо UUID як рядок
     id: {
       type: String,
       required: true,
@@ -34,26 +32,28 @@ const carsSchema = new Schema(
       type: String,
       required: true,
     },
+    // Міняємо на Schema.Types.Mixed, щоб поле приймало і числа, і рядки ("10.5" або 10.5)
     fuelConsumption: {
-      type: String, // "10.5" у форматі рядка
+      type: Schema.Types.Mixed,
       required: true,
     },
     engineSize: {
-      type: String, // "3.6L V6"
+      type: String,
       required: true,
     },
     accessories: {
-      type: [String], // Масив рядків
+      type: [String],
       required: true,
       default: [],
     },
     functionalities: {
-      type: [String], // Масив рядків
+      type: [String],
       required: true,
       default: [],
     },
+    // ВИПРАВЛЕНО: міняємо на Mixed, бо в базі у тебе лежить Число 40, а не рядок "40"
     rentalPrice: {
-      type: String, // "40"
+      type: Schema.Types.Mixed,
       required: true,
     },
     rentalCompany: {
@@ -65,7 +65,7 @@ const carsSchema = new Schema(
       required: true,
     },
     rentalConditions: {
-      type: [String], // Масив рядків
+      type: [String],
       required: true,
       default: [],
     },
@@ -75,10 +75,9 @@ const carsSchema = new Schema(
     },
   },
   {
-    timestamps: true, // Додає createdAt та updatedAt
-    versionKey: false, 
+    timestamps: true,
+    versionKey: false,
   },
 );
 
-// Створюємо та експортуємо модель
-export const CarsCollection = model('cars', carsSchema);
+export const CarsCollection = model('cars', carsSchema, 'cars');
